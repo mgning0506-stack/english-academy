@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+/* Design system « Premium Dark » (02_DESIGN_SYSTEM.md). Grille 4/8 px, coins 12–16 px. */
+@theme {
+  --color-bg: #101713;
+  --color-surface: #202d25;
+  --color-surface-raised: #2a3a30;
+  --color-border: #3a4d40;
+  --color-accent: #a6e5b5;
+  --color-accent-strong: #c4f0cf;
+  --color-on-accent: #0d1a12;
+  --color-text: #ffffff;
+  --color-muted: #a0b7a7;
+  --color-danger: #ffb4ab;
+  --color-danger-surface: #3b1f1c;
+  --color-warning: #f3d58c;
+  --color-success: #a6e5b5;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+/* Réduction des animations : préférence système OU réglage de l'application. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
