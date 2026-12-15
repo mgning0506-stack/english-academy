@@ -6,6 +6,7 @@ import { stableOrder } from '../../domain/learning/shuffle';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Button } from '../../ui/Button';
 import { Notice } from '../../ui/Notice';
+import { Listen } from './Listen';
 
 export interface Answered {
   response: string;
@@ -294,6 +295,7 @@ function FreeProduction({
           <p className="whitespace-pre-line text-lg" lang="en-US">
             {exercise.model}
           </p>
+          <Listen text={exercise.model} explainMissing />
           <p className="pt-2 text-sm text-muted">{t('session.freeChecklist')}</p>
           <ul className="list-disc space-y-1 pl-5">
             {exercise.checklist.map((item) => (
@@ -354,6 +356,20 @@ function Feedback({ exercise, answered, retry }: { exercise: ExerciseDef; answer
       )}
       <p className="mt-2 text-muted">{loc(exercise.explanation)}</p>
       {!correct && !retry && <p className="mt-2 text-sm">{t('session.retryLater')}</p>}
+      <ListenBlock text={expected} />
     </Notice>
+  );
+}
+
+/** Prononciation de la bonne réponse complète, proposée seulement après la correction (sinon elle la dévoilerait). */
+function ListenBlock({ text }: { text: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-3 space-y-2 border-t border-border/50 pt-3">
+      <p className="text-sm text-muted">
+        {t('listen.heading')} : <span lang="en-US">{text}</span>
+      </p>
+      <Listen text={text} explainMissing />
+    </div>
   );
 }

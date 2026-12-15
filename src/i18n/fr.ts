@@ -298,6 +298,13 @@ export const fr = {
   'progress.mistakes': 'Erreurs enregistrées',
   'progress.mistakesBody': '{n} erreur(s) distincte(s). Le carnet d’erreurs détaillé arrive en phase 3.',
   'progress.lessons': 'Leçons',
+  'listen.button': 'Écouter',
+  'listen.slowButton': 'Lentement',
+  'listen.play': 'Écouter : {text}',
+  'listen.slow': 'Écouter lentement : {text}',
+  'listen.heading': 'Prononciation (anglais américain)',
+  'listen.unsupported': 'La lecture audio n’est pas disponible sur ce navigateur.',
+  'listen.noVoice': 'Aucune voix anglaise américaine n’est installée sur cet appareil : la lecture audio est indisponible.',
 } as const;
 
 export type MessageKey = keyof typeof fr;

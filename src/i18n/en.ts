@@ -295,4 +295,11 @@ export const en: Record<MessageKey, string> = {
   'progress.mistakes': 'Recorded mistakes',
   'progress.mistakesBody': '{n} distinct mistake(s). The detailed mistake notebook arrives in phase 3.',
   'progress.lessons': 'Lessons',
+  'listen.button': 'Listen',
+  'listen.slowButton': 'Slowly',
+  'listen.play': 'Listen: {text}',
+  'listen.slow': 'Listen slowly: {text}',
+  'listen.heading': 'Pronunciation (American English)',
+  'listen.unsupported': 'Audio playback is not available in this browser.',
+  'listen.noVoice': 'No American English voice is installed on this device: audio playback is unavailable.',
 };

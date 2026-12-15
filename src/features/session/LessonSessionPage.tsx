@@ -16,6 +16,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Notice } from '../../ui/Notice';
 import { ExerciseView, type Answered } from './ExerciseView';
+import { Listen } from './Listen';
 import { SessionSummary } from './SessionSummary';
 
 type Load =
@@ -195,6 +196,9 @@ function LessonRunner({ lesson, initial }: { lesson: Lesson; initial: StudySessi
                   <p className="mt-1" lang="en-US">
                     {v.example}
                   </p>
+                  <div className="mt-2">
+                    <Listen text={/[.!?]$/.test(v.term) ? `${v.term} ${v.example}` : `${v.term}. ${v.example}`} />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -238,7 +242,10 @@ function LessonRunner({ lesson, initial }: { lesson: Lesson; initial: StudySessi
               <p className="mb-1 text-sm text-muted">{t('session.grammarExamples')}</p>
               <ul className="space-y-1" lang="en-US">
                 {lesson.grammar.examples.map((e) => (
-                  <li key={e}>• {e}</li>
+                  <li key={e} className="space-y-1">
+                    <p>• {e}</p>
+                    <Listen text={e} />
+                  </li>
                 ))}
               </ul>
             </div>

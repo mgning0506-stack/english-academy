@@ -9,6 +9,7 @@ Date : 15 décembre 2026 · Version 0.2.0 · Statut : **terminée, en attente de
 | **Diagnostic adaptatif** | 36 questions (grammaire, vocabulaire, lecture ; A1 → B2). Jusqu'à 3 questions par niveau : 2 bonnes réponses font monter, 2 erreurs arrêtent la branche. Option « Je ne sais pas ». Reprise après interruption. Résultat par compétence + estimation globale (médiane). Écoute, oral et écriture affichés **« non testés »**. Le niveau du profil passe de « déclaré » à « diagnostic ». |
 | **Module A1.1 « Premiers pas »** | 4 leçons : saluer et se présenter ; pays et nationalités ; questions avec *be* et nombres ; épeler, faire répéter et bilan. ~40 exercices + 4 productions libres, en anglais américain, consignes en français ou en anglais selon l'interface. |
 | **Séance de leçon** | Introduction → rappel (jusqu'à 3 exercices de la leçon précédente, erreurs fréquentes d'abord) → vocabulaire → grammaire (avec tableaux) → pratique → production libre → bilan. 5 types d'exercices : QCM, texte à trous, remise en ordre, traduction, production libre auto-évaluée. |
+| **Prononciation** | Boutons « Écouter » et « Lentement » (voix anglaise américaine de l'appareil) sur le vocabulaire, les exemples de grammaire, le modèle de production libre et, après chaque réponse, la phrase correcte complète (textes à trous, traductions, remises en ordre, QCM). Si l'appareil n'a pas de voix américaine, l'application le dit. |
 | **Correction** | Tolérante à la casse, la ponctuation, les apostrophes et les contractions (*I'm* = *I am*) ; l'orthographe n'est pas corrigée automatiquement. Réponse attendue et explication affichées. Un exercice raté revient une fois en fin de séance. |
 | **Reprise exacte** | Fermer l'application en pleine séance puis revenir reprend au même exercice, réponse affichée comprise, sans double XP. |
 | **Maîtrise** | Leçon **validée** seulement avec ≥ 80 % au premier essai dans 2 séances à des jours différents ; sinon « à consolider », « en cours » ou « non commencée ». Leçon suivante déverrouillée après une séance terminée. |
@@ -33,9 +34,9 @@ Date : 15 décembre 2026 · Version 0.2.0 · Statut : **terminée, en attente de
 | ESLint | OK, 0 erreur |
 | Tests unitaires (Vitest) | **74 réussis** / 74 (moteur de séance, maîtrise, diagnostic, correction, contenu, services, migrations, sauvegarde) |
 | Build de production | OK |
-| Tests de bout en bout (Playwright, mobile Pixel 7 + ordinateur) | **35 réussis**, 1 ignoré (test d'installation propre à un seul profil), 0 échec |
+| Tests de bout en bout (Playwright, mobile Pixel 7 + ordinateur) | **39 réussis**, 1 ignoré (test d'installation propre à un seul profil), 0 échec |
 
-Scénarios E2E ajoutés : diagnostic débutant ; diagnostic avancé avec suggestion d'interface anglaise ; leçon 1 de bout en bout avec une erreur reprise ; reprise après rechargement ; leçon verrouillée ; module A1.1 complet avec rappels ; validation d'une leçon seulement après une 2ᵉ séance le lendemain (horloge simulée) ; accessibilité axe sur les écrans de séance et de diagnostic.
+Scénarios E2E ajoutés : diagnostic débutant ; diagnostic avancé avec suggestion d'interface anglaise ; leçon 1 de bout en bout avec une erreur reprise ; reprise après rechargement ; leçon verrouillée ; module A1.1 complet avec rappels ; validation d'une leçon seulement après une 2ᵉ séance le lendemain (horloge simulée) ; accessibilité axe sur les écrans de séance et de diagnostic ; écoute de la phrase correcte à vitesse normale et lente (voix simulée) ; message honnête sans voix américaine.
 
 Le contenu est vérifié automatiquement (identifiants uniques, réponses présentes, remises en ordre cohérentes, textes FR/EN complets).
 

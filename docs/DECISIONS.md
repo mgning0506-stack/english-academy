@@ -19,3 +19,4 @@
 | D15 | 2026-12-15 | Diagnostic adaptatif A1→B2 sur grammaire, vocabulaire et lecture ; écoute, oral et écriture affichés « non testés » | Pas de niveau inventé pour des compétences non mesurées. Estimation globale = médiane des trois. |
 | D16 | 2026-12-15 | Correction tolérante : casse, ponctuation, apostrophes typographiques et contractions ignorées ; orthographe non corrigée | Évite les faux négatifs sans valider une faute réelle. |
 | D17 | 2026-12-15 | Passage de l'interface en anglais **proposé** (jamais imposé) dès une estimation A2 | Interface linguistique adaptative, sous le contrôle de l'apprenant. |
+| D18 | 2026-12-15 | Boutons « Écouter » / « Lentement » (voix en-US de l'appareil) : vocabulaire, exemples de grammaire, et **après** chaque correction pour la phrase correcte complète | Demande de l'apprenant. Avant la réponse, l'audio dévoilerait la solution. Sans voix américaine, un message l'indique (aucun bouton factice). |

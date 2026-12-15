@@ -180,3 +180,81 @@ test('a lesson is validated only after a successful delayed session on another d
   await navigate(page, 'Accueil');
   await expect(page.getByText('2 jour(s)')).toBeVisible();
 });
+
+test('after an answer, the correct English sentence can be heard at normal and slow speed', async ({ page }) => {
+  // Synthèse vocale simulée : une voix en-US, et on enregistre ce qui est prononcé.
+  await page.addInitScript(() => {
+    const spoken: { text: string; rate: number; lang: string }[] = [];
+    (window as unknown as { __spoken: typeof spoken }).__spoken = spoken;
+    const voice = { name: 'Test US', lang: 'en-US', voiceURI: 'test-us', localService: true, default: true };
+    class FakeUtterance {
+      text: string;
+      rate = 1;
+      lang = '';
+      voice: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: FakeUtterance, configurable: true });
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        getVoices: () => [voice],
+        cancel: () => undefined,
+        speak: (u: FakeUtterance) => spoken.push({ text: u.text, rate: u.rate, lang: u.lang }),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+    });
+  });
+  const spoken = () => page.evaluate(() => (window as unknown as { __spoken: { text: string; rate: number; lang: string }[] }).__spoken);
+
+  await completeOnboarding(page);
+  await page.getByRole('link', { name: 'Commencer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  // Vocabulaire : chaque expression peut être écoutée.
+  await page.getByRole('button', { name: 'Écouter : Nice to meet you. – Nice to meet you. – Nice to meet you, too.' }).click();
+  expect((await spoken())[0]).toMatchObject({ lang: 'en-US', rate: 1, text: 'Nice to meet you. – Nice to meet you. – Nice to meet you, too.' });
+
+  // Exercices : pas de son avant la réponse (il la dévoilerait), puis la phrase correcte complète.
+  for (let guard = 0; guard < 30; guard++) {
+    const type = await page.locator('[data-exercise-id]').count();
+    if (type && ((await page.locator('#cloze-input').count()) || (await page.locator('#translation-input').count()))) break;
+    if (type) {
+      await answerExercise(page, true);
+      await next(page);
+    } else {
+      await page.getByRole('button', { name: /^(Commencer|Continuer)$/ }).click({ timeout: 2000 }).catch(() => undefined);
+    }
+  }
+  await expect(page.getByRole('button', { name: /^Écouter : / })).toHaveCount(0);
+  const id = await currentExerciseId(page);
+  await answerExercise(page, false);
+  const expected = (await page.locator('[data-exercise-id] strong[lang="en-US"]').textContent())!;
+  await page.getByRole('button', { name: `Écouter : ${expected}`, exact: true }).click();
+  await page.getByRole('button', { name: `Écouter lentement : ${expected}`, exact: true }).click();
+  const last = (await spoken()).slice(-2);
+  expect(last[0]).toMatchObject({ text: expected, rate: 1 });
+  expect(last[1]!.text).toBe(expected);
+  expect(last[1]!.rate).toBeCloseTo(0.7);
+  expect(id).toBeTruthy();
+});
+
+test('without an American voice, the app says so instead of showing a dead button', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: { getVoices: () => [], cancel() {}, speak() {}, addEventListener() {}, removeEventListener() {} },
+    });
+  });
+  await completeOnboarding(page);
+  await page.getByRole('link', { name: 'Commencer la leçon' }).click();
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.locator('[data-exercise-id]')).toBeVisible();
+  await answerExercise(page, true);
+  await expect(page.getByText('Aucune voix anglaise américaine n’est installée sur cet appareil', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Écouter/ })).toHaveCount(0);
+});
