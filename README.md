@@ -38,7 +38,7 @@ Une PWA doit être servie en **HTTPS** (ou sur `localhost`). Le plus simple et g
 ## Déployer gratuitement
 Le build est un site statique (`dist/`).
 
-**GitHub Pages** (gratuit pour un dépôt **public** ; pour un dépôt privé, GitHub Pages exige un abonnement payant) :
+**GitHub Pages** (gratuit pour un dépôt **public** ; pour un dépôt privé, GitHub Pages exige un abonnement payant) : déjà en place. Le workflow `.github/workflows/deploy-pages.yml` construit l'application et la publie sur la branche `gh-pages` à chaque push sur `main`. Adresse : https://mgning0506-stack.github.io/english-academy/
 ```bash
 BASE_PATH=/english-academy/ npm run build   # remplacer par /<nom-du-dépôt>/
 ```
