@@ -33,21 +33,30 @@ Contenu (content/*)              programme pédagogique (données statiques, ver
 i18n (i18n/*)                    dictionnaires fr/en typés (une clé manquante = erreur de compilation)
 ```
 
-## Modèle de données (IndexedDB `english-academy`, schéma v1)
+## Modèle de données (IndexedDB `english-academy`, schéma v2)
 | Table | Clé / index | Rôle |
 |---|---|---|
 | `profile` | `id` (= `me`) | profil : niveau estimé **et sa source**, langue d'interface, minutes/jour, objectifs, accent `en-US` |
 | `settings` | `id` (= `app`) | voix, vitesse, mode IA (`offline` seul actif), réduction des animations, date du dernier export |
-| `modules`, `exercises` | `level` ; `moduleId`, `type` | contenu pédagogique (phase 2) |
-| `attempts` | `exerciseId`, `sessionId`, `timestamp` | réponses de l'apprenant |
-| `sessions` | `date` (locale), `status` | séances, temps actif réel |
+| `modules`, `exercises` | `level` ; `moduleId`, `type` | réservées ; le contenu vit dans `src/content/` (décision D11) |
+| `attempts` | `exerciseId`, `sessionId`, `lessonId`, `timestamp` | réponses ; `firstTry` distingue le premier essai d'une reprise |
+| `sessions` | `date` (locale), `status`, `kind`, `lessonId` | séances (`lesson` ou `diagnostic`), temps actif réel, état de reprise (`lessonRun` / `diagnosticRun`), score |
 | `vocabulary`, `reviews` | `term`, `dueAt` ; `vocabularyId` | cartes et historique de révision (phase 3) |
-| `mistakes` | `category`, `lastSeen` | carnet d'erreurs (« Error » est réservé en JS) |
-| `assessments` | `kind`, `date` | diagnostics et évaluations ; compétence non testée = `null` |
+| `mistakes` | `exerciseId`, `category`, `lastSeen` | carnet d'erreurs (« Error » est réservé en JS) ; sert au rappel de début de leçon |
+| `assessments` | `kind`, `date` | diagnostics : résultat par compétence (`results`) et estimation ; compétence non testée = `null` |
 | `xpEvents` | **`&sourceId` unique**, `localDate` | XP ; l'index unique empêche physiquement le double comptage lors d'une reprise |
 
 Toutes les dates sont ISO 8601 ; la série utilise la **date locale** `AAAA-MM-JJ`.
 Migrations : chaque évolution ajoute `db.version(n+1)` avec une fonction `upgrade` (voir `src/db/database.ts`). Une version publiée n'est jamais modifiée.
+
+Migration v1 → v2 : la fonction `upgrade` complète les enregistrements existants (`kind`, `firstTry`, `exerciseId`…) ; testée dans `src/db/repository.test.ts`.
+
+## Moteur pédagogique (phase 2)
+- `domain/learning/lessonSession.ts` : plan de séance (intro → rappel → vocabulaire → grammaire → pratique → production libre → bilan), nombre d'exercices adapté aux minutes par jour, reprise exacte après rechargement.
+- `domain/learning/mastery.ts` : statut des leçons et déverrouillage (règle D12).
+- `domain/learning/diagnostic.ts` : diagnostic adaptatif (règle D15).
+- `domain/learning/answers.ts` : correction tolérante (règle D16).
+- `services/learning.ts` : écritures en transactions (tentative + erreur + XP + état de séance), opérations idempotentes.
 
 ## Sauvegarde
 Voir [BACKUP-FORMAT.md](BACKUP-FORMAT.md). Export JSON versionné ; import validé par schéma, aperçu, confirmation, **copie de sécurité téléchargée automatiquement avant remplacement**, remplacement en une transaction atomique.

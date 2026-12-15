@@ -42,6 +42,8 @@ export interface Settings {
   aiMode: AiMode;
   reduceMotion: boolean;
   lastExportAt: string | null;
+  /** L'apprenant a refusé la proposition de passer l'interface en anglais. */
+  englishUiPromptDismissed: boolean;
 }
 
 export interface Module {
@@ -70,22 +72,73 @@ export interface Attempt {
   id: string;
   exerciseId: string;
   sessionId: string | null;
+  /** Leçon à laquelle appartient l'exercice (null : diagnostic). Ajouté au schéma v2. */
+  lessonId: string | null;
   response: string;
   result: AttemptResult;
+  /** Premier essai sur cet exercice dans la séance (la « reprise » d'une erreur n'en est pas un). Schéma v2. */
+  firstTry: boolean;
   timestamp: string;
 }
 
 export type SessionStatus = 'in-progress' | 'completed' | 'abandoned';
 
+export type SessionKind = 'lesson' | 'diagnostic';
+
+/** Une étape de séance : une seule activité à la fois. */
+export type SessionStep =
+  | { type: 'intro' }
+  | { type: 'vocabulary' }
+  | { type: 'grammar' }
+  | { type: 'exercise'; exerciseId: string; section: 'warmup' | 'practice' | 'transfer'; retry: boolean }
+  | { type: 'summary' };
+
+export interface ExerciseOutcome {
+  /** Résultat du premier essai de la séance. */
+  firstTry: AttemptResult;
+  /** Réussi au final (après reprise éventuelle) ou auto-évalué « acquis ». */
+  solved: boolean;
+  lastResponse: string;
+}
+
+/** État sérialisable d'une séance de leçon : permet l'interruption et la reprise exacte. */
+export interface LessonRunState {
+  steps: SessionStep[];
+  index: number;
+  /** La réponse à l’étape courante est enregistrée et sa correction affichée (reprise exacte après rechargement). */
+  answered: boolean;
+  outcomes: Record<string, ExerciseOutcome>;
+}
+
+/** État sérialisable d'un diagnostic en cours. */
+export interface DiagnosticRunState {
+  answers: { itemId: string; correct: boolean; response: number | null }[];
+}
+
+export interface SessionScore {
+  /** Exercices corrigés automatiquement (hors rappel et production libre). */
+  autoTotal: number;
+  autoFirstTryCorrect: number;
+  selfAssessedOk: number;
+  selfAssessedTotal: number;
+}
+
 export interface StudySession {
   id: string;
+  kind: SessionKind;
+  /** Leçon travaillée (null pour un diagnostic). */
+  lessonId: string | null;
   /** Date locale AAAA-MM-JJ du début de séance. */
   date: string;
   activities: string[];
   activeSeconds: number;
   status: SessionStatus;
+  lessonRun: LessonRunState | null;
+  diagnosticRun: DiagnosticRunState | null;
+  score: SessionScore | null;
   startedAt: string;
   updatedAt: string;
+  completedAt: string | null;
 }
 
 export interface VocabularyItem {
@@ -109,6 +162,8 @@ export interface Review {
 /** « Error » est réservé en JavaScript : l'entité s'appelle Mistake (table « mistakes »). */
 export interface Mistake {
   id: string;
+  /** Exercice d'origine, pour proposer une réutilisation ciblée (schéma v2 ; null si inconnu). */
+  exerciseId: string | null;
   original: string;
   correction: string;
   category: string;
@@ -118,11 +173,26 @@ export interface Mistake {
 
 export type SkillKey = 'reading' | 'writing' | 'listening' | 'speaking' | 'grammar' | 'vocabulary';
 
+/** Niveau atteint pour une compétence : « pre-A1 » = testé mais A1 non acquis ; null = non testé. */
+export type SkillLevel = CefrLevel | 'pre-A1';
+
+export interface SkillResult {
+  level: SkillLevel;
+  correct: number;
+  asked: number;
+  /** Justification : résultat par niveau testé, ex. { A1: '3/3', A2: '1/3' }. */
+  byLevel: Partial<Record<CefrLevel, string>>;
+}
+
 export interface Assessment {
   id: string;
   kind: 'diagnostic' | 'weekly' | 'monthly';
-  /** Résultat par compétence ; null = compétence non testée. */
+  /** Score en % par compétence ; null = compétence non testée. */
   skills: Partial<Record<SkillKey, number | null>>;
+  /** Détail par compétence testée (schéma v2). */
+  results: Partial<Record<SkillKey, SkillResult>>;
+  /** Estimation globale indicative ; null si aucun niveau acquis. Jamais une certification. */
+  estimate: CefrLevel | null;
   evidence: string[];
   date: string;
 }

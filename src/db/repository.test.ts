@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createDatabase, DB_SCHEMA_VERSION, type EnglishAcademyDB } from './database';
+import Dexie from 'dexie';
+import { applySchema, createDatabase, DB_SCHEMA_VERSION, type EnglishAcademyDB } from './database';
 import { createProfile, deleteAllData, DEFAULT_SETTINGS, getSettings, updateProfile, updateSettings } from './repository';
 
 let db: EnglishAcademyDB;
@@ -32,6 +33,30 @@ describe('database schema', () => {
     await db.xpEvents.add({ id: 'a', sourceId: 'session-1', ...base });
     await expect(db.xpEvents.add({ id: 'b', sourceId: 'session-1', ...base })).rejects.toThrow();
     expect(await db.xpEvents.count()).toBe(1);
+  });
+});
+
+describe('migration v1 → v2', () => {
+  it('upgrades phase 1 data without loss', async () => {
+    const dbName = `migrate-${crypto.randomUUID()}`;
+    const v1 = new Dexie(dbName);
+    applySchema(v1, 1);
+    const now = new Date().toISOString();
+    await v1.table('profile').put({ id: 'me', displayName: 'Momo', levelEstimate: 'A1', levelSource: 'self-declared', uiLanguage: 'fr', dailyMinutes: 30, goals: [], accent: 'en-US', createdAt: now, updatedAt: now });
+    await v1.table('settings').put({ ...DEFAULT_SETTINGS, englishUiPromptDismissed: undefined });
+    await v1.table('sessions').put({ id: 's1', date: '2026-12-14', activities: [], activeSeconds: 120, status: 'completed', startedAt: now, updatedAt: now });
+    await v1.table('attempts').put({ id: 'a1', exerciseId: 'e', sessionId: 's1', response: 'x', result: 'correct', timestamp: now });
+    v1.close();
+
+    const v2 = createDatabase(dbName);
+    await v2.open();
+    expect(v2.verno).toBe(2);
+    expect((await v2.profile.get('me'))?.displayName).toBe('Momo');
+    expect(await v2.sessions.get('s1')).toMatchObject({ kind: 'lesson', lessonId: null, lessonRun: null, completedAt: now, activeSeconds: 120 });
+    expect(await v2.attempts.get('a1')).toMatchObject({ firstTry: true, lessonId: null });
+    expect((await v2.settings.get('app'))?.englishUiPromptDismissed).toBe(false);
+    expect(await v2.sessions.where('kind').equals('lesson').count()).toBe(1);
+    await v2.delete();
   });
 });
 

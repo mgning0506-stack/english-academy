@@ -59,6 +59,7 @@ puis publier `dist/` (par exemple avec l'action officielle `actions/deploy-pages
 - [Architecture](docs/ARCHITECTURE.md)
 - [Journal des décisions](docs/DECISIONS.md)
 - [Rapport de la phase 1](docs/PHASE-1-REPORT.md)
+- [Rapport de la phase 2](docs/PHASE-2-REPORT.md)
 
 ## Arborescence
 ```
@@ -67,10 +68,10 @@ english-academy/
 ├── scripts/                generate-icons.mjs
 ├── src/
 │   ├── app/                App (routes, gardes), AppShell (navigation), PwaStatus, hooks de données, icônes
-│   ├── content/            programme A1–C2 (curriculum.ts) ; modules et exercices à partir de la phase 2
+│   ├── content/            programme A1–C2, module A1.1 (4 leçons), diagnostic, catalogue
 │   ├── db/                 schéma Dexie versionné, types, dépôt (profil, paramètres)
-│   ├── domain/             règles métier pures : dates locales, série, XP, sauvegarde (export, parse, schéma)
-│   ├── features/           écrans : onboarding, home, path, coach, review, progress, settings
+│   ├── domain/             règles métier pures : dates, série, XP, sauvegarde, moteur pédagogique (learning/)
+│   ├── features/           écrans : onboarding, home, path, session, diagnostic, coach, review, progress, settings
 │   ├── i18n/               dictionnaires fr / en typés et fournisseur
 │   ├── services/           capacités navigateur : voix, stockage, installation, réseau, téléchargement
 │   ├── styles/             design system (thème Tailwind)

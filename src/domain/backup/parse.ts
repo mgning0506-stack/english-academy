@@ -13,12 +13,39 @@ export interface BackupSummary {
   counts: Record<(typeof USER_TABLES)[number], number>;
 }
 
+type Row = Record<string, unknown>;
+
 /**
- * Migre une sauvegarde d'une version antérieure vers BACKUP_VERSION.
- * Aucune version antérieure n'existe encore : la fonction est le point d'extension prévu.
+ * Migre une sauvegarde d'une version antérieure vers BACKUP_VERSION, étape par étape.
+ * v1 → v2 (phase 2) : mêmes valeurs par défaut que la migration IndexedDB v2.
  */
-function migrateBackup(raw: Record<string, unknown>): Record<string, unknown> {
-  return raw;
+export function migrateBackup(raw: Row): Row {
+  let backup = raw;
+  if (backup.version === 1) {
+    const data = (backup.data ?? {}) as Record<string, Row[] | undefined>;
+    const map = (rows: Row[] | undefined, fill: (r: Row) => Row) => (Array.isArray(rows) ? rows.map(fill) : rows);
+    backup = {
+      ...backup,
+      version: 2,
+      data: {
+        ...data,
+        settings: map(data.settings, (s) => ({ englishUiPromptDismissed: false, ...s })),
+        attempts: map(data.attempts, (a) => ({ lessonId: null, firstTry: true, ...a })),
+        sessions: map(data.sessions, (s) => ({
+          kind: 'lesson',
+          lessonId: null,
+          lessonRun: null,
+          diagnosticRun: null,
+          score: null,
+          completedAt: s.status === 'completed' ? s.updatedAt : null,
+          ...s,
+        })),
+        mistakes: map(data.mistakes, (m) => ({ exerciseId: null, ...m })),
+        assessments: map(data.assessments, (a) => ({ results: {}, estimate: null, ...a })),
+      },
+    };
+  }
+  return backup;
 }
 
 export function parseBackup(text: string): ParseResult {

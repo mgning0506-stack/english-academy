@@ -17,7 +17,8 @@ test('navigation reaches every section, with honest "coming soon" states', async
   await completeOnboarding(page);
   await navigate(page, 'Parcours');
   await expect(page.getByRole('heading', { name: 'Parcours A1 → C2' })).toBeVisible();
-  await expect(page.getByText('Contenu à venir')).toHaveCount(6);
+  await expect(page.getByText('Contenu à venir')).toHaveCount(5);
+  await expect(page.getByText('1 module(s) disponible(s)')).toBeVisible();
   await navigate(page, 'Coach');
   await expect(page.getByRole('heading', { name: 'Coach', level: 1 })).toBeVisible();
   await expect(page.getByText('Disponible en phase 5')).toBeVisible();
@@ -58,7 +59,7 @@ test('export then import restores the data (round trip) with a safety backup', a
   const file = testInfo.outputPath('backup.json');
   await exported.saveAs(file);
   const json = JSON.parse(await readFile(file, 'utf8'));
-  expect(json).toMatchObject({ format: 'english-academy-backup', version: 1 });
+  expect(json).toMatchObject({ format: 'english-academy-backup', version: 2 });
   expect(json.data.profile[0].displayName).toBe('Original');
   await expect(page.getByTestId('last-export')).toContainText('Dernier export');
 

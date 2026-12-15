@@ -30,12 +30,23 @@ async function seed(target: EnglishAcademyDB) {
   await updateSettings({ speechRate: 0.9 }, target);
   await target.sessions.add({
     id: 's1',
+    kind: 'lesson',
+    lessonId: 'a1-1-l1',
     date: '2026-12-14',
     activities: ['warmup'],
     activeSeconds: 600,
     status: 'completed',
+    lessonRun: {
+      steps: [{ type: 'intro' }, { type: 'exercise', exerciseId: 'e1', section: 'practice', retry: false }, { type: 'summary' }],
+      index: 2,
+      answered: false,
+      outcomes: { e1: { firstTry: 'incorrect', solved: true, lastResponse: 'I am Sam' } },
+    },
+    diagnosticRun: null,
+    score: { autoTotal: 1, autoFirstTryCorrect: 0, selfAssessedOk: 0, selfAssessedTotal: 0 },
     startedAt: now,
     updatedAt: now,
+    completedAt: now,
   });
   await target.vocabulary.add({
     id: 'v1',
@@ -50,13 +61,14 @@ async function seed(target: EnglishAcademyDB) {
   await target.xpEvents.add({ id: 'x1', sourceId: 's1', points: 20, date: now, localDate: '2026-12-14' });
   await target.mistakes.add({
     id: 'm1',
+    exerciseId: 'e1',
     original: 'I have 20 years',
     correction: 'I am 20 years old',
     category: 'false-friend',
     count: 2,
     lastSeen: now,
   });
-  await target.assessments.add({ id: 'a1', kind: 'diagnostic', skills: { reading: 60, speaking: null }, evidence: ['q1'], date: now });
+  await target.assessments.add({ id: 'a1', kind: 'diagnostic', skills: { reading: 60, speaking: null }, results: { reading: { level: 'A2', correct: 5, asked: 7, byLevel: { A1: '3/3', A2: '2/3', B1: '0/1' } } }, estimate: 'A2', evidence: ['q1'], date: now });
 }
 
 describe('backup export / import', () => {
@@ -117,6 +129,39 @@ describe('backup export / import', () => {
     const backup = await exportBackup(db);
     backup.data.xpEvents.push({ ...backup.data.xpEvents[0]!, id: 'x2' });
     expect(parseBackup(serializeBackup(backup))).toMatchObject({ ok: false, reason: 'invalid-content' });
+  });
+
+  it('migrates a version 1 backup (phase 1) and restores it', async () => {
+    const v1 = {
+      format: 'english-academy-backup',
+      version: 1,
+      exportedAt: now,
+      appVersion: '0.1.0',
+      data: {
+        profile: [
+          {
+            id: 'me', displayName: 'Old', levelEstimate: 'A1', levelSource: 'self-declared', uiLanguage: 'fr',
+            dailyMinutes: 30, goals: ['work'], accent: 'en-US', createdAt: now, updatedAt: now,
+          },
+        ],
+        settings: [{ id: 'app', voiceURI: null, speechRate: 1, aiMode: 'offline', reduceMotion: false, lastExportAt: now }],
+        attempts: [{ id: 'a', exerciseId: 'e', sessionId: null, response: 'x', result: 'correct', timestamp: now }],
+        sessions: [
+          { id: 's', date: '2026-12-14', activities: [], activeSeconds: 60, status: 'completed', startedAt: now, updatedAt: now },
+        ],
+        vocabulary: [], reviews: [],
+        mistakes: [{ id: 'm', original: 'a', correction: 'b', category: 'c', count: 1, lastSeen: now }],
+        assessments: [], xpEvents: [],
+      },
+    };
+    const parsed = parseBackup(JSON.stringify(v1));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.backup.version).toBe(2);
+    expect(parsed.backup.data.sessions[0]).toMatchObject({ kind: 'lesson', lessonId: null, completedAt: now });
+    expect(parsed.backup.data.attempts[0]).toMatchObject({ firstTry: true, lessonId: null });
+    await restoreBackup(parsed.backup, db);
+    expect((await db.settings.get('app'))?.englishUiPromptDismissed).toBe(false);
   });
 
   it('builds a dated file name', () => {

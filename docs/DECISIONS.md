@@ -12,3 +12,10 @@
 | D8 | 2026-12-14 | TypeScript 5.9 plutôt que 7 | `typescript-eslint` ne supporte pas encore TypeScript 7. |
 | D9 | 2026-12-14 | Validation d'import (Zod) chargée à la demande | Allège le chargement initial ; le module reste précaché pour le hors-ligne. |
 | D10 | 2026-12-14 | Série : reste valable jusqu'à la fin de la journée si l'apprenant était actif la veille | Pas de retrait punitif ; la série n'est perdue qu'après un jour entier sans activité. |
+| D11 | 2026-12-15 | Contenu pédagogique dans le code (`src/content/`), pas dans les tables `modules`/`exercises` | Versionné, relu et testé avec l'application ; disponible hors ligne sans import. Les tables restent réservées à un éventuel contenu généré plus tard. |
+| D12 | 2026-12-15 | Leçon « validée » : ≥ 80 % de réussite au premier essai sur les exercices corrigés automatiquement, dans **2 séances terminées à des dates différentes** | Une seule bonne séance prouve la compréhension immédiate, pas la rétention. Sinon : « à consolider », « en cours » ou « non commencée ». |
+| D13 | 2026-12-15 | Une erreur fait revenir l'exercice une fois, en fin de séance ; seul le premier essai compte dans le score | Le score reste un indicateur honnête ; la reprise sert l'apprentissage. |
+| D14 | 2026-12-15 | Production libre auto-évaluée (modèle + liste de contrôle), exclue du score | Sans IA, l'application ne peut pas corriger un texte libre ; elle ne prétend pas le faire. |
+| D15 | 2026-12-15 | Diagnostic adaptatif A1→B2 sur grammaire, vocabulaire et lecture ; écoute, oral et écriture affichés « non testés » | Pas de niveau inventé pour des compétences non mesurées. Estimation globale = médiane des trois. |
+| D16 | 2026-12-15 | Correction tolérante : casse, ponctuation, apostrophes typographiques et contractions ignorées ; orthographe non corrigée | Évite les faux négatifs sans valider une faute réelle. |
+| D17 | 2026-12-15 | Passage de l'interface en anglais **proposé** (jamais imposé) dès une estimation A2 | Interface linguistique adaptative, sous le contrôle de l'apprenant. |

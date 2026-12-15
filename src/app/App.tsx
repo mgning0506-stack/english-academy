@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router';
 import type { UiLanguage } from '../db/types';
 import { CoachPage } from '../features/coach/CoachPage';
@@ -12,6 +12,14 @@ import { I18nProvider } from '../i18n/I18nProvider';
 import { AppShell } from './AppShell';
 import { ProfileContext, useProfile, useSettings } from './data';
 import { PwaStatus } from './PwaStatus';
+
+// Séances et diagnostic chargés à la demande (contenu pédagogique) ; précachés pour le hors-ligne.
+const LessonSessionPage = lazy(() => import('../features/session/LessonSessionPage').then((m) => ({ default: m.LessonSessionPage })));
+const DiagnosticPage = lazy(() => import('../features/diagnostic/DiagnosticPage').then((m) => ({ default: m.DiagnosticPage })));
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<p role="status" className="text-muted">…</p>}>{children}</Suspense>;
+}
 
 function RequireProfile() {
   const profile = useProfile();
@@ -50,6 +58,8 @@ function buildRouter(onLanguage: (l: UiLanguage) => void) {
             { path: 'review', element: <ReviewPage /> },
             { path: 'progress', element: <ProgressPage /> },
             { path: 'settings', element: <SettingsPage /> },
+            { path: 'lesson/:lessonId', element: <Lazy><LessonSessionPage /></Lazy> },
+            { path: 'diagnostic', element: <Lazy><DiagnosticPage /></Lazy> },
           ],
         },
       ],

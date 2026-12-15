@@ -2,12 +2,10 @@ import type { CefrLevel } from '../db/types';
 
 /**
  * Carte des compétences A1–C2 (source : 04_CURRICULUM.md).
- * C'est une feuille de route : aucun module n'est encore publié (`available: false`).
- * Un module ne passe à `available: true` qu'une fois ses contenus rédigés et testés.
+ * C'est une feuille de route. Les modules publiés (rédigés et testés) sont listés dans content/catalog.ts.
  */
 export interface CurriculumLevel {
   level: CefrLevel;
-  available: boolean;
   modules: { fr: string[]; en: string[] };
   grammar: { fr: string; en: string };
   production: { fr: string; en: string };
@@ -16,7 +14,6 @@ export interface CurriculumLevel {
 export const CURRICULUM: CurriculumLevel[] = [
   {
     level: 'A1',
-    available: false,
     modules: {
       fr: ['Identité', 'Famille', 'Routine', 'Achats', 'Horaires', 'Directions'],
       en: ['Identity', 'Family', 'Daily routine', 'Shopping', 'Time and schedules', 'Directions'],
@@ -32,7 +29,6 @@ export const CURRICULUM: CurriculumLevel[] = [
   },
   {
     level: 'A2',
-    available: false,
     modules: {
       fr: ['Voyages', 'Logement', 'Santé courante', 'Loisirs', 'Travail quotidien'],
       en: ['Travel', 'Housing', 'Everyday health', 'Free time', 'Everyday work'],
@@ -48,7 +44,6 @@ export const CURRICULUM: CurriculumLevel[] = [
   },
   {
     level: 'B1',
-    available: false,
     modules: {
       fr: ['Expériences', 'Projets', 'Réunions', 'Opinions', 'Médias simples'],
       en: ['Experiences', 'Plans', 'Meetings', 'Opinions', 'Simple media'],
@@ -64,7 +59,6 @@ export const CURRICULUM: CurriculumLevel[] = [
   },
   {
     level: 'B2',
-    available: false,
     modules: {
       fr: ['Débats', 'Entretiens', 'Réunions', 'Actualité', 'Films'],
       en: ['Debates', 'Interviews', 'Meetings', 'Current events', 'Movies'],
@@ -80,7 +74,6 @@ export const CURRICULUM: CurriculumLevel[] = [
   },
   {
     level: 'C1',
-    available: false,
     modules: {
       fr: ['Présentations', 'Négociations', 'Textes complexes', 'Humour'],
       en: ['Presentations', 'Negotiations', 'Complex texts', 'Humor'],
@@ -96,7 +89,6 @@ export const CURRICULUM: CurriculumLevel[] = [
   },
   {
     level: 'C2',
-    available: false,
     modules: {
       fr: ['Rhétorique', 'Implicite', 'Registres spécialisés', 'Culture'],
       en: ['Rhetoric', 'Implied meaning', 'Specialized registers', 'Culture'],

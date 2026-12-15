@@ -1,7 +1,7 @@
 {
   "name": "english-academy",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "English Academy — Road to Fluency. PWA personnelle local-first pour apprendre l'anglais américain (A1 → C2).",
   "type": "module",
   "engines": {

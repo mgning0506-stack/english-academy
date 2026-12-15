@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import type { Localized } from '../content/types';
 import type { UiLanguage } from '../db/types';
 import { en } from './en';
 import { fr, type MessageKey } from './fr';
@@ -11,6 +12,8 @@ interface I18nValue {
   language: UiLanguage;
   t: TranslateFn;
   formatDate: (iso: string) => string;
+  /** Texte pédagogique localisé (consignes, explications). */
+  loc: (text: Localized) => string;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
@@ -31,6 +34,7 @@ export function I18nProvider({ language, children }: { language: UiLanguage; chi
     () => ({
       language,
       t,
+      loc: (text: Localized) => text[language],
       formatDate: (iso) =>
         new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(
           new Date(iso),

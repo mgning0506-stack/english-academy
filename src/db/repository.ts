@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiMode: 'offline',
   reduceMotion: false,
   lastExportAt: null,
+  englishUiPromptDismissed: false,
 };
 
 export type ProfileInput = Omit<Profile, 'id' | 'accent' | 'createdAt' | 'updatedAt'>;

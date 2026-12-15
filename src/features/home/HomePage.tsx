@@ -5,7 +5,10 @@ import { db } from '../../db/database';
 import { daysBetween, toLocalDate } from '../../domain/dates';
 import { computeStreak, totalXp } from '../../domain/streak';
 import { useI18n } from '../../i18n/I18nProvider';
-import { Badge } from '../../ui/Badge';
+import { Button } from '../../ui/Button';
+import { updateProfile, updateSettings } from '../../db/repository';
+import { useInProgressDiagnostic, useLatestDiagnostic } from '../../app/learningData';
+import { NextSessionCard } from './NextSessionCard';
 import { Card, CardTitle } from '../../ui/Card';
 import { Notice } from '../../ui/Notice';
 import { Stat } from '../../ui/Stat';
@@ -35,6 +38,16 @@ export function HomePage() {
     };
   }, [today]);
 
+  const diagnostic = useLatestDiagnostic();
+  const diagnosticInProgress = useInProgressDiagnostic();
+  // Bascule progressive (décision C10) : proposée une fois le niveau A2 atteint au diagnostic.
+  const suggestEnglishUi =
+    profile.uiLanguage === 'fr' &&
+    !settings.englishUiPromptDismissed &&
+    diagnostic?.estimate !== undefined &&
+    diagnostic?.estimate !== null &&
+    diagnostic.estimate !== 'A1';
+
   const minutesToday = Math.floor((stats?.todaySeconds ?? 0) / 60);
   const goalRatio = Math.min(1, minutesToday / profile.dailyMinutes);
   const daysSinceBackup = settings.lastExportAt ? daysBetween(settings.lastExportAt) : null;
@@ -48,7 +61,11 @@ export function HomePage() {
         </h1>
         <p className="mt-1 text-muted">
           {t('home.level')}{' '}
-          {profile.levelEstimate ? t(`level.${profile.levelEstimate}`) : '—'}{' '}
+          {profile.levelEstimate
+            ? t(`level.${profile.levelEstimate}`)
+            : profile.levelSource === 'diagnostic'
+              ? t('level.preA1')
+              : '—'}{' '}
           <span className="text-sm">({t(`level.source.${profile.levelSource}`)})</span>
         </p>
       </header>
@@ -70,13 +87,35 @@ export function HomePage() {
         </div>
       </Card>
 
-      <Card>
-        <div className="flex items-start justify-between gap-3">
-          <CardTitle>{t('home.nextSession')}</CardTitle>
-          <Badge tone="warning">{t('common.comingPhase', { phase: 2 })}</Badge>
-        </div>
-        <p className="mt-2 text-muted">{t('home.nextSessionUnavailable')}</p>
-      </Card>
+      <NextSessionCard />
+
+      {diagnostic === null && (
+        <Card>
+          <CardTitle>{t('home.diagnosticTitle')}</CardTitle>
+          <p className="mt-1 text-muted">{t('home.diagnosticBody')}</p>
+          <Link
+            to="/diagnostic"
+            className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-border px-4 hover:border-accent"
+          >
+            {diagnosticInProgress ? t('home.diagnosticResume') : t('home.diagnosticStart')}
+          </Link>
+        </Card>
+      )}
+
+      {suggestEnglishUi && (
+        <Card aria-labelledby="english-ui">
+          <h2 id="english-ui" className="text-lg font-semibold">
+            {t('home.englishUiTitle')}
+          </h2>
+          <p className="mt-1 text-muted">{t('home.englishUiBody', { level: diagnostic?.estimate ?? '' })}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={() => void updateProfile({ uiLanguage: 'en' })}>{t('home.englishUiAccept')}</Button>
+            <Button variant="secondary" onClick={() => void updateSettings({ englishUiPromptDismissed: true })}>
+              {t('home.englishUiDismiss')}
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <dl className="grid grid-cols-3 gap-3">
         <Stat label={t('home.reviewsDue')} value={String(stats?.dueCards ?? 0)} />

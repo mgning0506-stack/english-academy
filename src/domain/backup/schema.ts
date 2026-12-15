@@ -27,25 +27,70 @@ export const settingsSchema = z.object({
   aiMode: z.enum(['offline', 'manual-claude', 'remote']),
   reduceMotion: z.boolean(),
   lastExportAt: isoDate.nullable(),
+  englishUiPromptDismissed: z.boolean(),
 });
+
+const attemptResult = z.enum(['correct', 'incorrect', 'self-assessed-ok', 'self-assessed-review']);
 
 const attemptSchema = z.object({
   id,
   exerciseId: id,
   sessionId: id.nullable(),
+  lessonId: id.nullable(),
   response: z.string(),
-  result: z.enum(['correct', 'incorrect', 'self-assessed-ok', 'self-assessed-review']),
+  result: attemptResult,
+  firstTry: z.boolean(),
   timestamp: isoDate,
 });
 
+const stepSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('intro') }),
+  z.object({ type: z.literal('vocabulary') }),
+  z.object({ type: z.literal('grammar') }),
+  z.object({
+    type: z.literal('exercise'),
+    exerciseId: id,
+    section: z.enum(['warmup', 'practice', 'transfer']),
+    retry: z.boolean(),
+  }),
+  z.object({ type: z.literal('summary') }),
+]);
+
 const sessionSchema = z.object({
   id,
+  kind: z.enum(['lesson', 'diagnostic']),
+  lessonId: id.nullable(),
   date: localDate,
   activities: z.array(z.string()),
   activeSeconds: z.number().int().min(0),
   status: z.enum(['in-progress', 'completed', 'abandoned']),
+  lessonRun: z
+    .object({
+      steps: z.array(stepSchema),
+      index: z.number().int().min(0),
+      answered: z.boolean(),
+      outcomes: z.record(
+        z.string(),
+        z.object({ firstTry: attemptResult, solved: z.boolean(), lastResponse: z.string() }),
+      ),
+    })
+    .nullable(),
+  diagnosticRun: z
+    .object({
+      answers: z.array(z.object({ itemId: id, correct: z.boolean(), response: z.number().int().nullable() })),
+    })
+    .nullable(),
+  score: z
+    .object({
+      autoTotal: z.number().int().min(0),
+      autoFirstTryCorrect: z.number().int().min(0),
+      selfAssessedOk: z.number().int().min(0),
+      selfAssessedTotal: z.number().int().min(0),
+    })
+    .nullable(),
   startedAt: isoDate,
   updatedAt: isoDate,
+  completedAt: isoDate.nullable(),
 });
 
 const vocabularySchema = z.object({
@@ -68,6 +113,7 @@ const reviewSchema = z.object({
 
 const mistakeSchema = z.object({
   id,
+  exerciseId: id.nullable(),
   original: z.string(),
   correction: z.string(),
   category: z.string(),
@@ -89,6 +135,16 @@ const assessmentSchema = z.object({
       vocabulary: skillScore,
     })
     .partial(),
+  results: z.record(
+    z.string(),
+    z.object({
+      level: z.enum([...CEFR_LEVELS, 'pre-A1']),
+      correct: z.number().int().min(0),
+      asked: z.number().int().min(0),
+      byLevel: z.record(z.string(), z.string()),
+    }),
+  ),
+  estimate: z.enum(CEFR_LEVELS).nullable(),
   evidence: z.array(z.string()),
   date: isoDate,
 });

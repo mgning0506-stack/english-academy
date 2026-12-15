@@ -20,7 +20,7 @@ export const DB_NAME = 'english-academy';
  * version déclarée dans `applySchema` avec, si besoin, une fonction `upgrade`
  * qui préserve les données existantes. Ne jamais modifier une version publiée.
  */
-export const DB_SCHEMA_VERSION = 1;
+export const DB_SCHEMA_VERSION = 2;
 
 export type EnglishAcademyDB = Dexie & {
   profile: EntityTable<Profile, 'id'>;
@@ -50,7 +50,8 @@ export const USER_TABLES = [
 ] as const;
 export type UserTableName = (typeof USER_TABLES)[number];
 
-function applySchema(db: Dexie): void {
+/** Déclare toutes les versions du schéma. `upTo` sert uniquement aux tests de migration. */
+export function applySchema(db: Dexie, upTo: number = DB_SCHEMA_VERSION): void {
   db.version(1).stores({
     profile: 'id',
     settings: 'id',
@@ -64,8 +65,53 @@ function applySchema(db: Dexie): void {
     assessments: 'id, kind, date',
     xpEvents: 'id, &sourceId, localDate',
   });
-  // Exemple pour une future migration :
-  // db.version(2).stores({ ... }).upgrade(async (tx) => { ... });
+  if (upTo < 2) return;
+  // v2 (phase 2) : séances de leçon et de diagnostic, état de reprise, premier essai.
+  db.version(2)
+    .stores({
+      attempts: 'id, exerciseId, sessionId, lessonId, timestamp',
+      sessions: 'id, date, status, kind, lessonId',
+      mistakes: 'id, exerciseId, category, lastSeen',
+    })
+    .upgrade(async (tx) => {
+      await tx
+        .table('sessions')
+        .toCollection()
+        .modify((s: Record<string, unknown>) => {
+          s.kind ??= 'lesson';
+          s.lessonId ??= null;
+          s.lessonRun ??= null;
+          s.diagnosticRun ??= null;
+          s.score ??= null;
+          s.completedAt ??= s.status === 'completed' ? s.updatedAt : null;
+        });
+      await tx
+        .table('attempts')
+        .toCollection()
+        .modify((a: Record<string, unknown>) => {
+          a.lessonId ??= null;
+          a.firstTry ??= true;
+        });
+      await tx
+        .table('mistakes')
+        .toCollection()
+        .modify((m: Record<string, unknown>) => {
+          m.exerciseId ??= null;
+        });
+      await tx
+        .table('assessments')
+        .toCollection()
+        .modify((a: Record<string, unknown>) => {
+          a.results ??= {};
+          a.estimate ??= null;
+        });
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Record<string, unknown>) => {
+          s.englishUiPromptDismissed ??= false;
+        });
+    });
 }
 
 export function createDatabase(name: string = DB_NAME): EnglishAcademyDB {
