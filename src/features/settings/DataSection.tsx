@@ -22,7 +22,7 @@ type Message = { tone: 'success' | 'error' | 'warning'; text: string; details?: 
 async function downloadCurrentBackup(): Promise<void> {
   const now = new Date();
   const backup = await exportBackup(undefined, now);
-  downloadTextFile(backupFileName(now), serializeBackup(backup));
+  await downloadTextFile(backupFileName(now), serializeBackup(backup));
   await updateSettings({ lastExportAt: now.toISOString() });
 }
 
